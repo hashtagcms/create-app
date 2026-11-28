@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "977d4179faa3bd15bf96ac7438039a48",
+    "content-hash": "b95f37a8b151bb2cf881f13c20c3f98c",
     "packages": [
         {
             "name": "brick/math",
@@ -1116,16 +1116,16 @@
         },
         {
             "name": "hashtagcms/hashtagcms",
-            "version": "v3.0.9",
+            "version": "v3.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hashtagcms/hashtagcms.git",
-                "reference": "7e993a035292c71640b593647fd2ddc08020e1d1"
+                "reference": "d730b45c16f04de6f4a5873480300f780baf88ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hashtagcms/hashtagcms/zipball/7e993a035292c71640b593647fd2ddc08020e1d1",
-                "reference": "7e993a035292c71640b593647fd2ddc08020e1d1",
+                "url": "https://api.github.com/repos/hashtagcms/hashtagcms/zipball/d730b45c16f04de6f4a5873480300f780baf88ab",
+                "reference": "d730b45c16f04de6f4a5873480300f780baf88ab",
                 "shasum": ""
             },
             "require": {
@@ -1191,7 +1191,7 @@
             ],
             "support": {
                 "issues": "https://github.com/hashtagcms/hashtagcms/issues",
-                "source": "https://github.com/hashtagcms/hashtagcms/tree/v3.0.9"
+                "source": "https://github.com/hashtagcms/hashtagcms/tree/v3.1.0"
             },
             "funding": [
                 {
@@ -1199,7 +1199,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-26T08:00:18+00:00"
+            "time": "2026-11-28T10:34:52+00:00"
         },
         {
             "name": "laravel/framework",
