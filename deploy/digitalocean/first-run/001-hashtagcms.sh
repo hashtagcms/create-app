@@ -10,8 +10,9 @@
 #   2. Creates the hashtagcms database and user
 #   3. Updates /var/www/hashtagcms/.env with real credentials and Droplet IP
 #   4. Generates the Laravel APP_KEY
-#   5. Runs database migrations (seeds default CMS data)
-#   6. Warms up Laravel caches
+#   5. Runs cms:install: creates the tables and seeds the default CMS data
+#      (the site and admin are set up in the browser at /install)
+#   6. Warms up Laravel caches and starts the queue worker
 #   7. Writes credentials to /root/.digitalocean_passwords
 #   8. Updates the MOTD to show the setup URL
 #   9. Starts all services
@@ -109,40 +110,41 @@ php artisan key:generate --force --no-interaction
 chown "$APP_USER":"$APP_USER" .env
 
 # ---------------------------------------------------------------------------
-# 6. Run database migrations (seeds default CMS data — Site, SiteProps, etc.)
+# 6. Install HashtagCMS: tables, seed data, package migrations, published assets.
+#    No --admin-email: the site and admin are set up in the browser at /install.
+#    Runs as www-data so every file it writes stays writable by PHP-FPM.
 # ---------------------------------------------------------------------------
-echo ">>> Running migrations..."
-php artisan migrate --force --no-interaction
+echo ">>> Installing HashtagCMS (tables and seed data)..."
+sudo -u "$APP_USER" php artisan cms:install --no-interaction
 
 # ---------------------------------------------------------------------------
 # 7. Create storage symlink (in case it wasn't created during build)
 # ---------------------------------------------------------------------------
 if [ ! -L "$APP_DIR/public/storage" ]; then
-  php artisan storage:link --no-interaction
+  sudo -u "$APP_USER" php artisan storage:link --no-interaction
 fi
 
 # ---------------------------------------------------------------------------
 # 8. Warm up Laravel caches for production performance
 # ---------------------------------------------------------------------------
 echo ">>> Warming up caches..."
-php artisan config:cache   --no-interaction
-php artisan route:cache    --no-interaction
-php artisan view:cache     --no-interaction
-php artisan event:cache    --no-interaction
+# The browser installer stores its settings in the database, not in .env, so caching the config here is safe.
+sudo -u "$APP_USER" php artisan config:cache --no-interaction
+sudo -u "$APP_USER" php artisan route:cache  --no-interaction
+sudo -u "$APP_USER" php artisan view:cache   --no-interaction
+sudo -u "$APP_USER" php artisan event:cache  --no-interaction
 
 # Fix permissions after cache generation
 chown -R "$APP_USER":"$APP_USER" "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 
 # ---------------------------------------------------------------------------
-# 9. Start the Laravel queue worker via supervisor (if available) or cron
+# 9. Queue worker and scheduler
 # ---------------------------------------------------------------------------
-# Queue worker: process background jobs (email, imports, etc.)
-if command -v supervisorctl &>/dev/null; then
-  supervisorctl reread && supervisorctl update || true
-else
-  # Minimal cron fallback
-  (crontab -l 2>/dev/null; echo "* * * * * cd $APP_DIR && php artisan schedule:run >> /dev/null 2>&1") | crontab -
-fi
+# HashtagCMS runs its long tasks (site cloning, imports, mail) as queued jobs
+# (QUEUE_CONNECTION=database). The hashtagcms-queue service was installed by 02-app.sh.
+systemctl enable --now hashtagcms-queue
+# Laravel scheduler, as www-data
+(crontab -u "$APP_USER" -l 2>/dev/null | grep -v 'artisan schedule:run'; echo "* * * * * cd $APP_DIR && php artisan schedule:run >> /dev/null 2>&1") | crontab -u "$APP_USER" -
 
 # ---------------------------------------------------------------------------
 # 10. Write credentials file
@@ -171,12 +173,16 @@ chmod 600 "$CREDS_FILE"
 cat > /etc/motd << MOTD
 
 *******************************************************************************
-  HashtagCMS v3.0.1 — Powered by Laravel
+  HashtagCMS v3.1.3 — Powered by Laravel
 *******************************************************************************
 
   Complete your setup in a browser:
 
     http://${DROPLET_IP}/install
+
+  The first browser that opens /install owns it until the install is done.
+  Open it now. If another browser holds it, run:
+    cd /var/www/hashtagcms && php artisan cms:install-unlock
 
   After setup:
     Admin panel  →  http://${DROPLET_IP}/admin
@@ -186,7 +192,8 @@ cat > /etc/motd << MOTD
     1. Point your DNS A record to ${DROPLET_IP}
     2. Run: certbot --nginx -d yourdomain.com
     3. Update APP_URL in /var/www/hashtagcms/.env
-    4. Run: php artisan config:cache
+    4. Run: cd /var/www/hashtagcms && sudo -u www-data php artisan config:cache
+       and: systemctl restart php8.4-fpm hashtagcms-queue
 
   Logs:
     Nginx  →  /var/log/nginx/error.log
@@ -200,8 +207,9 @@ MOTD
 # 12. Start / restart services
 # ---------------------------------------------------------------------------
 echo ">>> Starting services..."
-systemctl restart php8.3-fpm
+systemctl restart php8.4-fpm
 systemctl restart nginx
+systemctl restart hashtagcms-queue
 
 echo "[$(date)] HashtagCMS first-run complete!"
 echo "    Setup URL: http://${DROPLET_IP}/install"

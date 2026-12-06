@@ -1,7 +1,7 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
 # 01-base.sh — Install system packages, runtimes, and services
-# Runs during Packer image build on a fresh Ubuntu 22.04 LTS droplet.
+# Runs during Packer image build on a fresh Ubuntu 24.04 LTS droplet.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -28,44 +28,44 @@ apt-get install -y \
   python3-certbot-nginx
 
 # ---------------------------------------------------------------------------
-# PHP 8.3 + extensions required by Laravel / HashtagCMS
+# PHP 8.4 + extensions required by Laravel / HashtagCMS
 # ---------------------------------------------------------------------------
-echo ">>> Installing PHP 8.3..."
+echo ">>> Installing PHP 8.4..."
 add-apt-repository -y ppa:ondrej/php
 apt-get update -y
 apt-get install -y \
-  php8.3 \
-  php8.3-fpm \
-  php8.3-cli \
-  php8.3-common \
-  php8.3-mysql \
-  php8.3-xml \
-  php8.3-curl \
-  php8.3-mbstring \
-  php8.3-zip \
-  php8.3-bcmath \
-  php8.3-tokenizer \
-  php8.3-fileinfo \
-  php8.3-gd \
-  php8.3-intl \
-  php8.3-opcache \
-  php8.3-pdo
+  php8.4 \
+  php8.4-fpm \
+  php8.4-cli \
+  php8.4-common \
+  php8.4-mysql \
+  php8.4-xml \
+  php8.4-curl \
+  php8.4-mbstring \
+  php8.4-zip \
+  php8.4-bcmath \
+  php8.4-gd \
+  php8.4-intl \
+  php8.4-opcache \
+  php8.4-sqlite3
 
 echo ">>> Configuring PHP-FPM..."
-PHP_INI="/etc/php/8.3/fpm/php.ini"
+PHP_INI="/etc/php/8.4/fpm/php.ini"
 sed -i 's/^upload_max_filesize.*/upload_max_filesize = 100M/'   "$PHP_INI"
 sed -i 's/^post_max_size.*/post_max_size = 100M/'               "$PHP_INI"
 sed -i 's/^memory_limit.*/memory_limit = 256M/'                 "$PHP_INI"
 sed -i 's/^max_execution_time.*/max_execution_time = 300/'      "$PHP_INI"
 sed -i 's/^expose_php.*/expose_php = Off/'                      "$PHP_INI"
 
-# Opcache tuning
-PHP_CLI_INI="/etc/php/8.3/cli/php.ini"
+# Opcache tuning. File timestamps stay checked (every 60 s in PHP-FPM): the installer
+# and the admin write PHP files (app/Models/User.php, routes/web.php, generated modules),
+# and those changes must be picked up without restarting PHP-FPM.
+PHP_CLI_INI="/etc/php/8.4/cli/php.ini"
+sed -i 's/^;\{0,1\}opcache.revalidate_freq=.*/opcache.revalidate_freq=60/' "$PHP_INI"
 for INI in "$PHP_INI" "$PHP_CLI_INI"; do
   sed -i 's/^;opcache.enable=.*/opcache.enable=1/'               "$INI"
   sed -i 's/^;opcache.memory_consumption=.*/opcache.memory_consumption=256/' "$INI"
   sed -i 's/^;opcache.max_accelerated_files=.*/opcache.max_accelerated_files=20000/' "$INI"
-  sed -i 's/^;opcache.validate_timestamps=.*/opcache.validate_timestamps=0/' "$INI"
 done
 
 # ---------------------------------------------------------------------------
@@ -81,10 +81,10 @@ echo ">>> Installing MySQL 8.0..."
 apt-get install -y mysql-server
 
 # ---------------------------------------------------------------------------
-# Node.js 20 LTS
+# Node.js 22 LTS
 # ---------------------------------------------------------------------------
-echo ">>> Installing Node.js 20..."
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+echo ">>> Installing Node.js 22..."
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt-get install -y nodejs
 
 # ---------------------------------------------------------------------------
@@ -108,7 +108,7 @@ rm composer-setup.php
 # Enable services on boot
 # ---------------------------------------------------------------------------
 systemctl enable nginx
-systemctl enable php8.3-fpm
+systemctl enable php8.4-fpm
 systemctl enable mysql
 systemctl enable fail2ban
 
@@ -116,8 +116,9 @@ systemctl enable fail2ban
 # Firewall — allow SSH + HTTP/HTTPS
 # ---------------------------------------------------------------------------
 echo ">>> Configuring UFW..."
-ufw --force enable
+# Allow SSH before enabling, so Packer's own SSH session is never cut off.
 ufw allow OpenSSH
 ufw allow 'Nginx Full'
+ufw --force enable
 
 echo ">>> 01-base.sh complete."

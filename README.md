@@ -36,7 +36,16 @@ HashtagCMS supports a fully modular admin panel. You can easily integrate extern
 
 HashtagCMS is part of a broader ecosystem of packages published under the `@hashtagcms` npm namespace and the `hashtagcms` Packagist vendor, covering the core CMS, admin UI kit, web SDK, and more.
 
-## 🆕 What's New in v3.0.0
+## 🆕 What's New in v3.1
+
+-   **Install from the terminal or the browser**: `php artisan cms:install --admin-email=you@example.com` finishes the whole install with no visit to `/install`. There are no default credentials.
+-   **Safer browser installer**: the first browser that opens `/install` owns it until the install finishes. `php artisan cms:install-unlock` releases a claim left behind.
+-   **MySQL, MariaDB, PostgreSQL and SQLite** are all supported.
+-   **Permissions**: a read-only grant now blocks edit, delete and publish; CSV download has its own `download` right.
+-   **Security**: neutral password-reset answers, allow-listed admin uploads, per-route API throttles, and the private `cache/v1/clear-*` routes are POST only (switch any script that used GET).
+-   **Admin UI kit 2.0.7** bundled in `public/assets/hashtagcms`.
+
+## What's New in v3.0.0
 
 -   **Tailwind CSS**: Entire frontend migrated to Tailwind CSS with a new default theme.
 -   **Vue 3 Composition API**: Admin UI kit fully rewritten using Vue 3 Composition API.
@@ -72,8 +81,11 @@ Once the containers are running, visit `http://localhost:8081/install` to comple
 ```bash
 composer create-project hashtagcms/create-app my-awesome-site
 cd my-awesome-site
-php artisan cms:install
+# set your database in .env first (see "Database Setup" below)
+php artisan cms:install --admin-email=you@example.com
 ```
+
+Leave out `--admin-email` to seed the database here and finish the setup in the browser at `/install`. A random admin password is printed once when you do not pass `--admin-password`.
 
 #### Option B — Fresh Laravel Project
 
@@ -81,47 +93,45 @@ php artisan cms:install
 composer create-project laravel/laravel my-awesome-site
 cd my-awesome-site
 composer require hashtagcms/hashtagcms
-php artisan cms:install
+php artisan cms:install --admin-email=you@example.com
 ```
+
+The installer switches `app/Models/User.php` to extend `HashtagCms\User` for you. If your User model is customised, it tells you to change that one import by hand.
 
 ### 2. Database Setup
 
-By default, this starter kit is configured to use **SQLite** for instant setup (zero configuration).
+`.env.example` is set up for the Docker setup above (MySQL on the `db` host). For a local install, open `.env` and point it at your database:
 
-**Copy .env.example to .env**
 ```bash
-cp .env.example .env
+cp .env.example .env   # create-project does this for you
 ```
 
-**To use MySQL/PostgreSQL:**
-1.  Open the `.env` file in your new project.
-2.  Update the database credentials:
-    ```dotenv
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=your_database
-    DB_USERNAME=root
-    DB_PASSWORD=
-    ```
+**MySQL / MariaDB / PostgreSQL:**
+```dotenv
+DB_CONNECTION=mysql   # or mariadb, pgsql
+DB_HOST=127.0.0.1
+DB_PORT=3306          # 5432 for PostgreSQL
+DB_DATABASE=your_database
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-3.  Open `app/Models/User.php` and replace:
-    ```php
-    use Illuminate\Foundation\Auth\User as Authenticatable;
-    ```
-    with:
-    ```php
-    use HashtagCms\User as Authenticatable;
-    ```
+**SQLite (no database server, good for a quick demo):**
+```dotenv
+DB_CONNECTION=sqlite
+# DB_DATABASE defaults to database/database.sqlite
+```
 
-4.  Run the installer to populate the database:
-    ```bash
-    php artisan cms:install
-    ```
+`app/Models/User.php` already extends `HashtagCms\User` in this starter kit, and the stock Laravel welcome route is turned off, so HashtagCMS serves `/`.
+
+Then run the installer:
+```bash
+php artisan cms:install --admin-email=you@example.com
+```
 
 ### 3. Configure & Access
 
-Open your browser and navigate to:
+If you ran `cms:install` without `--admin-email`, open your browser and finish the setup at:
 
 ```
 http://{APP_URL}/install
@@ -132,7 +142,7 @@ After installation, visit:
 -   **Frontend**: `http://your-domain.com`
 -   **Admin Panel**: `http://your-domain.com/admin`
 
-*Login details will be provided during the `cms:install` process.*
+*You choose the admin e-mail and password during the install (terminal or browser). There are no default credentials.*
 
 ## 📚 Documentation
 
@@ -159,6 +169,7 @@ Full version history is maintained in the core repository:
 [**📋 View Changelog**](https://github.com/hashtagcms/hashtagcms/blob/master/changelog.md)
 
 **Recent highlights:**
+- **v3.1.3** — Install from the terminal, claimed browser installer, PostgreSQL/SQLite, read-only permissions fixed, security fixes, admin UI kit 2.0.7
 - **v3.0.0** — Tailwind CSS frontend, Vue 3 Composition API admin, Queue-driven tasks, enhanced RBAC
 - **v2.0.5** — FormHelper XSS prevention, FrontendHelper stability improvements
 - **v2.0.4** — Intelligent admin view resolution, routing and module parsing enhancements

@@ -27,7 +27,8 @@ composer install \
 # Node.js / frontend assets
 # ---------------------------------------------------------------------------
 echo ">>> Installing npm dependencies and building assets..."
-npm ci
+# create-app ships no package-lock.json, so npm ci would refuse to run
+npm install --no-audit --no-fund
 npm run build
 
 # Remove node_modules after build — saves ~300MB on the snapshot
@@ -53,6 +54,29 @@ mkdir -p storage/logs
 mkdir -p storage/framework/{sessions,views,cache}
 mkdir -p bootstrap/cache
 php artisan storage:link --no-interaction || true
+
+# ---------------------------------------------------------------------------
+# Queue worker service (enabled and started by the first-boot script, once the DB exists)
+# ---------------------------------------------------------------------------
+echo ">>> Installing the queue worker service..."
+cat > /etc/systemd/system/hashtagcms-queue.service << 'UNIT'
+[Unit]
+Description=HashtagCMS queue worker
+After=network.target mysql.service
+Requires=mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/hashtagcms
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
 
 # ---------------------------------------------------------------------------
 # File permissions

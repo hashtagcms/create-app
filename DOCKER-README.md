@@ -35,11 +35,11 @@ docker-compose up -d --build
 After verifying your environment, you **must** run the HashtagCMS installer inside the container to seed your database and set up the admin credentials. This is the most important step to get the CMS fully operational:
 
 ```bash 
-docker exec -it hashtagcms-app php artisan cms:install
+docker exec -it hashtagcms-app php artisan cms:install --admin-email=you@example.com
 ```
 
 ### 5. Installation Wizard
-Once the containers are running and healthy, visit the installation wizard in your browser to check your environment:
+If you ran `cms:install` without `--admin-email`, finish the setup in the installation wizard. The first browser that opens it owns it until the install is done (`./cms artisan cms:install-unlock` releases it):
 [http://localhost:8081/install](http://localhost:8081/install)
 
 
@@ -143,7 +143,9 @@ We've included a `./cms` helper script to run commands without typing long Docke
 ```bash
 ./cms build              # 🏗 Build/Rebuild and start containers
 
-./cms artisan cms:install # Run just the installer
+./cms artisan cms:install --admin-email=you@example.com # Run just the installer (leave out the e-mail to finish at /install)
+
+./cms artisan cms:install-unlock # Release the /install claim held by another browser
 
 ./cms fresh              # 💣 Wipe everything and start a fresh install
 ```
@@ -167,6 +169,12 @@ If you modify the `Dockerfile` or need to force a clean build, simply run:
 ```bash
 ./cms build
 ```
+
+---
+
+## 🌐 Changing the Port
+
+The site is registered under `APP_URL` when you install. If you change `WEB_PORT` (default `8081`), set `APP_URL` in `.env` to match **before** running `cms:install` (for example `WEB_PORT=8181` and `APP_URL=http://localhost:8181`). Otherwise the frontend answers 404, because no site matches the new address. On an installed site, change the site's domain in the admin instead.
 
 ---
 

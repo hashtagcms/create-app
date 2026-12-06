@@ -19,7 +19,7 @@ variable "do_token" {
 
 variable "app_version" {
   type    = string
-  default = "3.0.1"
+  default = "3.1.3"
 }
 
 variable "build_region" {
@@ -28,11 +28,11 @@ variable "build_region" {
 }
 
 # ---------------------------------------------------------------------------
-# Source image — Ubuntu 22.04 LTS
+# Source image — Ubuntu 24.04 LTS
 # ---------------------------------------------------------------------------
 source "digitalocean" "hashtagcms" {
   api_token    = var.do_token
-  image        = "ubuntu-22-04-x64"
+  image        = "ubuntu-24-04-x64"
   region       = var.build_region
   size         = "s-2vcpu-4gb"
   ssh_username = "root"

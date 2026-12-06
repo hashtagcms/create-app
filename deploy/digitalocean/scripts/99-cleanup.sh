@@ -12,8 +12,8 @@ echo ">>> Running final cleanup..."
 # Stop services gracefully
 # ---------------------------------------------------------------------------
 systemctl stop nginx     || true
-systemctl stop php8.3-fpm || true
-# Keep MySQL stopped — first-boot script starts it
+systemctl stop php8.4-fpm || true
+systemctl stop hashtagcms-queue || true
 
 # ---------------------------------------------------------------------------
 # Remove SSH host keys (regenerated on first Droplet boot)
@@ -68,6 +68,9 @@ ln -s /etc/machine-id /var/lib/dbus/machine-id
 # Remove root authorized_keys (DO injects these per-Droplet from account)
 # ---------------------------------------------------------------------------
 rm -f /root/.ssh/authorized_keys
+
+# MySQL last: the artisan cache:clear above still needs it. The first-boot script starts it again.
+systemctl stop mysql || true
 
 # ---------------------------------------------------------------------------
 # Final filesystem sync
