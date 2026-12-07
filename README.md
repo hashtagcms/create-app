@@ -119,8 +119,17 @@ DB_PASSWORD=
 **SQLite (no database server, good for a quick demo):**
 ```dotenv
 DB_CONNECTION=sqlite
-# DB_DATABASE defaults to database/database.sqlite
+# DB_HOST=db
+# DB_PORT=3306
+# DB_DATABASE=hashtagcms
+# DB_USERNAME=hashtagcms
+# DB_PASSWORD=root
 ```
+Comment out the other `DB_` lines as shown: with `DB_DATABASE` set, SQLite looks for a file of that name. Without it
+the database is `database/database.sqlite`, which this kit ships.
+
+Set `APP_URL` to the address you will open, before installing: the installer gives your site that address, and
+HashtagCMS finds the site for each request by it. With `php artisan serve` that is `APP_URL=http://localhost:8000`.
 
 `app/Models/User.php` already extends `HashtagCms\User` in this starter kit, and the stock Laravel welcome route is turned off, so HashtagCMS serves `/`.
 
