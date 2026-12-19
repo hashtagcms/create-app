@@ -178,6 +178,7 @@ Full version history is maintained in the core repository:
 [**📋 View Changelog**](https://github.com/hashtagcms/hashtagcms/blob/master/changelog.md)
 
 **Recent highlights:**
+- **v3.1.5** — load-module and load-hook can answer HTML (`format=html`, `withCss`, `withJs`) and return only the module or hook (breaking: no `meta`), new `clear-cache` permission for the cache API
 - **v3.1.4** — Admin menu sections, `cms:upgrade-check`, admin sign-in page and configurable admin address, SEO canonical URLs and sitemap, Site Cloner progress, events and webhooks, admin UI kit 2.1.3
 - **v3.1.3** — Install from the terminal, claimed browser installer, PostgreSQL/SQLite, read-only permissions fixed, security fixes, admin UI kit 2.0.7
 - **v3.0.0** — Tailwind CSS frontend, Vue 3 Composition API admin, Queue-driven tasks, enhanced RBAC

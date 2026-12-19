@@ -19,7 +19,7 @@ variable "do_token" {
 
 variable "app_version" {
   type    = string
-  default = "3.1.3"
+  default = "3.1.5"
 }
 
 variable "build_region" {

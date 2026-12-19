@@ -16,7 +16,7 @@
     },
     "require": {
         "php": "^8.4",
-        "hashtagcms/hashtagcms": "3.1.4",
+        "hashtagcms/hashtagcms": "3.1.5",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
     },

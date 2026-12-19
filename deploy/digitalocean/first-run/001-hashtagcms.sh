@@ -173,7 +173,7 @@ chmod 600 "$CREDS_FILE"
 cat > /etc/motd << MOTD
 
 *******************************************************************************
-  HashtagCMS v3.1.4 — Powered by Laravel
+  HashtagCMS v3.1.5 — Powered by Laravel
 *******************************************************************************
 
   Complete your setup in a browser:
