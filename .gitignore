@@ -31,3 +31,10 @@ docker/mysql/
 /storage/framework/sessions/*
 /storage/framework/testing/*
 /storage/framework/views/*
+
+# Local AI tool notes (not part of the project)
+summaries/
+.antigravity/
+.antigravityignore
+.agent/
+.claude/
